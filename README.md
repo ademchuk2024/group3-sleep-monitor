@@ -11,7 +11,13 @@ software: you upload one night of wrist motion as a CSV file, and the web page s
 - a PDF report and a JSON file to download
 
 Live app: https://group3-sleep-monitor-whypcy7pqmmbzirsop6aii.streamlit.app/
-(it shows the new version once this branch is merged into `main`)
+
+![The web page after clicking Try the sample night: the screening result, the night in numbers and the sleep timeline](docs/figures/app_screenshot.png)
+
+*The page after clicking **Try the sample night** (made-up data, not a real person).
+Below this come the flagged periods and the downloads: see the
+[whole page](docs/figures/app_screenshot_full.png). To remake both pictures, run
+`python scripts/take_screenshot.py` while the app is running.*
 
 > **This is a screening aid, not a diagnosis.** The stages come from wrist
 > movement alone, which cannot see brain waves. On people it never saw, the
@@ -21,19 +27,41 @@ Live app: https://group3-sleep-monitor-whypcy7pqmmbzirsop6aii.streamlit.app/
 **Cost: $0.** It runs on a laptop, or online for free on Streamlit Community Cloud.
 Training runs on a laptop or in free Google Colab.
 
-## What happens to a file
+## How it works
 
-```
-CSV upload -> check the file -> even 50 readings per second -> remove gravity
-           -> 5-second windows, bad ones flagged and skipped
-           -> spectrogram per window (1 to 12 Hz, log scale)
-           -> model (CNN + LSTM, reads the night in order)
-           -> smoothing + calibrated confidence ("uncertain" below 0.50)
-           -> night summary -> screening against healthy nights
-           -> page, PDF and JSON
+```mermaid
+flowchart TD
+    W["Wrist wearable (IMU)<br/>records one night<br/><i>hardware, not in this repo</i>"] -->|CSV file| U
+
+    subgraph APP["Web app: in memory only"]
+        U["Upload a CSV<br/>or the made-up sample"] --> C["Check the file<br/>explain what is wrong"]
+        C --> S["Signal processing<br/>even 50 readings per second<br/>remove gravity<br/>5-second windows, bad ones skipped"]
+        S --> SP["Spectrogram per window<br/>1 to 12 Hz, log scale"]
+        SP --> M["Model: CNN + LSTM<br/>reads the night in order<br/>Awake, Light, Deep, REM"]
+        M --> P["Smoothing + confidence<br/>uncertain below 0.50"]
+        P --> N["The night in numbers<br/>sleep time, efficiency,<br/>awakenings, restlessness"]
+        N --> SC["Screening<br/>compared with healthy nights"]
+    end
+
+    SC --> O1["Web page"]
+    SC --> O2["PDF report"]
+    SC --> O3["JSON file"]
+
+    subgraph TRAIN["Training: done once"]
+        D["Open datasets<br/>Walch, Newcastle, BIDSleep<br/>split by person"] --> T["Train and compare<br/>4 models"]
+        T --> E["Best model<br/>model.onnx"]
+        T --> R["Calibration +<br/>healthy reference"]
+    end
+
+    E -.-> M
+    R -.-> P
+    R -.-> SC
 ```
 
-The whole path takes about 1 to 2 seconds for an 8-hour night.
+Solid arrows run every time a file is analysed: about 1 to 2 seconds for an
+8-hour night. The web app (Streamlit) keeps the file in memory and never saves it.
+Dotted arrows show what training (on a laptop or in free Google Colab) hands to
+the app; the app only reads those files and never trains while it runs.
 
 ## Privacy
 
@@ -79,7 +107,7 @@ Tests check each of these (see [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md), S.1
 | `sleepmon/dashboard.py` | Sentences, alerts, flagged periods, the timeline drawing and the PDF |
 | `sleepmon/datasets/` | Loaders for the open datasets and the split by person |
 | `models/stage_model/` | The trained model (`model.onnx`), what it is (`model.json`), its calibration and the healthy reference |
-| `scripts/` | Download data, build features, train, export, tune, build the reference |
+| `scripts/` | Download data, build features, train, export, tune, build the reference, take the README screenshot |
 | `notebooks/train_models.ipynb` | Training in free Google Colab, step by step |
 | `sample_data/make_sample.py` | Makes a made-up 7-hour night in memory for the sample button (not real data) |
 | `tests/` | The tests. Run them with `python -m pytest` |

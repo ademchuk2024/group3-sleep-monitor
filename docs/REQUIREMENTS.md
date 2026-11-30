@@ -1,9 +1,10 @@
 # Requirements: where each one is met, and the test that checks it
 
-Requirements are quoted in short from the *Requirements Specification and
-System Level Design* (sections 3.1 to 3.3). This covers the software ones:
-F.1 to F.13, U.1 to U.7 and S.1 to S.5. Requirements about the wearable
-itself (F.14 to F.22, S.6) are outside this software's scope.
+Requirements are quoted in short from the *Project Proposal* (section 2.1),
+which uses the same numbers as the earlier *Requirements Specification and
+System Level Design*. This covers the software ones: F.1 to F.13, U.1 to U.7
+and S.1 to S.5. Requirements about the wearable itself (F.14 to F.22, and the
+device safety requirements S.6 to S.10) are outside this software's scope.
 
 Status words:
 - **Met:** the code does it and a test checks it.
