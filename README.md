@@ -88,6 +88,7 @@ Tests check each of these (see [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md), S.1
 | [docs/CSV_FORMAT.md](docs/CSV_FORMAT.md) | The CSV format the app accepts |
 | [docs/DATASETS.md](docs/DATASETS.md) | The open training datasets and the train/validation/test split |
 | [docs/MODEL_HANDOFF.md](docs/MODEL_HANDOFF.md) | For the model team: how to hand over a DNN, CNN or LSTM/Transformer so the app can run it, and how to check it |
+| [hardware/README.md](hardware/README.md) | For the hardware side: wiring, the finished wearable, the build stages with a check for each, and a starter ESP32 program that prints the app's CSV |
 
 ## Files
 
@@ -110,6 +111,7 @@ Tests check each of these (see [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md), S.1
 | `models/stage_model/` | The trained model (`model.onnx`), what it is (`model.json`), its calibration and the healthy reference |
 | `scripts/` | Download data, build features, train, export, tune, build the reference, check a teammate's model (`check_model.py`), take the README screenshot |
 | `notebooks/train_models.ipynb` | Training in free Google Colab, step by step |
+| `hardware/` | Build guide for the wearable and a starter ESP32 + MPU-6050 program (not yet tested on real hardware) |
 | `sample_data/make_sample.py` | Makes a made-up 7-hour night in memory for the sample button (not real data) |
 | `tests/` | The tests. Run them with `python -m pytest` |
 | `requirements.txt` | Packages the app needs. `requirements-train.txt` adds the training ones |
@@ -234,5 +236,6 @@ Good to know:
   device before anyone relies on them.
 - **Screening reference is small.** It is built from 8 healthy nights. It flags unusual nights,
   but it could not tell patients with a sleep disorder from patients without one.
-- **Out of scope here:** the wearable hardware, its firmware, and the wireless transfer
-  (requirements F.14 to F.22, S.2, S.4).
+- **Out of scope for the app:** the wearable hardware, its firmware, and the wireless transfer
+  (requirements F.14 to F.22, S.2, S.4). The `hardware/` folder has a build guide and a
+  starter program for the team, but the hardware itself is a separate subsystem.
