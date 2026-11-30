@@ -26,9 +26,10 @@ It holds numbers and words only, never the recording itself.
 | Key | Type | Meaning |
 |---|---|---|
 | `is_placeholder` | true/false | true: the stages are made up (no trained model loaded) |
-| `kind` | text or null | `"sequence"` (CNN + LSTM) |
+| `kind` | text or null | `"dnn"`, `"cnn"` or `"sequence"` (the current model is a CNN + LSTM, kind `"sequence"`) |
 | `uses_heart_rate` | true/false | |
 | `test_scores` | object or null | `accuracy`, `macro_f1`, `kappa` on the test people |
+| `description` | text or null | One sentence about the network, used in the PDF (from model.json, see `docs/MODEL_HANDOFF.md`). Null for the placeholder |
 
 ## recording
 

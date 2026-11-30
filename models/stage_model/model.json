@@ -53,5 +53,6 @@
     "windows": 19611
    }
   }
- }
+ },
+ "description": "A neural network (a CNN reading each window, followed by an LSTM reading the night in order) estimated the sleep stage of each window."
 }

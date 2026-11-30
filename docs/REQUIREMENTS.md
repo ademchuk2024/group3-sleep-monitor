@@ -12,7 +12,7 @@ Status words:
 - **Partly:** part is met, and the rest is said plainly.
 - **Not this software:** it belongs to the wearable, its firmware or the transfer link.
 
-All tests run with `python -m pytest` (470 tests, all passing on 17 November 2026).
+All tests run with `python -m pytest` (491 tests, all passing on 30 November 2026).
 Some tests need the downloaded datasets and are skipped without them
 (`tests/test_real_data.py`).
 

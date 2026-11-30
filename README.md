@@ -87,6 +87,7 @@ Tests check each of these (see [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md), S.1
 | [docs/SIGNAL_PROCESSING.md](docs/SIGNAL_PROCESSING.md) | Resampling, gravity filter, windows, spectrograms, and why |
 | [docs/CSV_FORMAT.md](docs/CSV_FORMAT.md) | The CSV format the app accepts |
 | [docs/DATASETS.md](docs/DATASETS.md) | The open training datasets and the train/validation/test split |
+| [docs/MODEL_HANDOFF.md](docs/MODEL_HANDOFF.md) | For the model team: how to hand over a DNN, CNN or LSTM/Transformer so the app can run it, and how to check it |
 
 ## Files
 
@@ -100,14 +101,14 @@ Tests check each of these (see [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md), S.1
 | `sleepmon/pipeline.py` | Runs those steps in order, the same way for uploads and training data |
 | `sleepmon/features.py`, `labels.py` | Model inputs, and matching windows to expert labels |
 | `sleepmon/models/` | The four models: forest, DNN, CNN, CNN + LSTM |
-| `sleepmon/stage_runner.py` | Runs the exported model in the app (ONNX, no PyTorch needed online) |
+| `sleepmon/stage_runner.py` | Checks and runs the exported model in the app (ONNX, no PyTorch needed online) |
 | `sleepmon/postprocess.py` | Smoothing and calibrated confidence |
 | `sleepmon/summary.py`, `screening.py` | The night in numbers, and the screening result |
 | `sleepmon/report.py` | Puts it all together into one results file and checks its shape |
 | `sleepmon/dashboard.py` | Sentences, alerts, flagged periods, the timeline drawing and the PDF |
 | `sleepmon/datasets/` | Loaders for the open datasets and the split by person |
 | `models/stage_model/` | The trained model (`model.onnx`), what it is (`model.json`), its calibration and the healthy reference |
-| `scripts/` | Download data, build features, train, export, tune, build the reference, take the README screenshot |
+| `scripts/` | Download data, build features, train, export, tune, build the reference, check a teammate's model (`check_model.py`), take the README screenshot |
 | `notebooks/train_models.ipynb` | Training in free Google Colab, step by step |
 | `sample_data/make_sample.py` | Makes a made-up 7-hour night in memory for the sample button (not real data) |
 | `tests/` | The tests. Run them with `python -m pytest` |
@@ -183,7 +184,7 @@ To stop the app, click the Terminal window and press `Ctrl + C`.
 python -m pytest
 ```
 
-All 470 tests pass. A few need the downloaded datasets and are skipped without them.
+All 491 tests pass. A few need the downloaded datasets and are skipped without them.
 
 ## Train the models again
 

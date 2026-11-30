@@ -334,9 +334,11 @@ def build_pdf(payload, session_code, source_label):
         y -= 0.02
         line("How this was worked out", 13, "bold", gap=0.028)
         scores = payload["model"]["test_scores"]
+        # The network sentence comes from model.json ("description"), so it stays right
+        # whichever team model the app runs (docs/MODEL_HANDOFF.md).
+        network = payload["model"].get("description") or "A model estimated the sleep stage of each window."
         how = ("Wrist movement was cut into 5-second windows and turned into pictures of movement by frequency. "
-               "A neural network (a CNN reading each window, followed by an LSTM reading the night in order) "
-               "estimated the sleep stage of each window. Short jumps were smoothed out, and windows where "
+               f"{network} Short jumps were smoothed out, and windows where "
                "answers like this were wrong more often than right were marked uncertain.")
         if scores:
             how += (f" On people it never saw, it agreed with sleep experts on {scores['accuracy']:.0%} of windows "

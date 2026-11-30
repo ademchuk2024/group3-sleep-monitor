@@ -40,8 +40,14 @@ ABOUT = None              # what model.json says: kind, settings, test scores
 CALIBRATION = None
 REFERENCE = None
 if os.path.exists(os.path.join(MODEL_FOLDER, "model.onnx")):
-    from sleepmon.stage_runner import StageRunner
-    _runner, ABOUT = StageRunner.from_folder(MODEL_FOLDER)
+    from sleepmon.stage_runner import ModelProblem, StageRunner
+    try:
+        # Checked first (docs/MODEL_HANDOFF.md): a model that does not fit stops the
+        # app with the reason, instead of quietly showing wrong sleep stages.
+        _runner, ABOUT = StageRunner.from_folder(MODEL_FOLDER)
+    except ModelProblem as problem:
+        raise ModelProblem(f"The model in {MODEL_FOLDER} does not fit the app. Run "
+                           f"`python scripts/check_model.py models/stage_model` for details.\n{problem}") from None
     ABOUT = dict(ABOUT, is_placeholder=False)
     CALIBRATION = _read("calibration.json")
     REFERENCE = _read("reference.json")

@@ -25,7 +25,16 @@ def create(kind, **settings):
 
 
 def load(path):
-    """Load a saved model of any kind."""
+    """Load a saved model of any kind.
+
+    path  a .joblib (forest), a .pt (our neural models), or a FOLDER holding
+          model.onnx + model.json (a teammate's model, see docs/MODEL_HANDOFF.md).
+          A folder is checked first and refused with a plain reason if it does not fit.
+    """
+    import os
+    if os.path.isdir(path):
+        from sleepmon.stage_runner import StageRunner
+        return StageRunner.from_folder(path)[0]
     if str(path).endswith(".joblib"):
         from sleepmon.models.forest import ForestModel
         return ForestModel.load(path)

@@ -21,6 +21,20 @@ from sleepmon import features, postprocess, screening, signal_processing as sp, 
 SCHEMA_VERSION = 1
 
 
+# Used in the PDF when model.json has no "description" of its own (docs/MODEL_HANDOFF.md).
+DEFAULT_DESCRIPTIONS = {
+    "dnn": "A neural network (DNN) estimated the sleep stage of each window on its own.",
+    "cnn": "A convolutional neural network (CNN) estimated the sleep stage of each window on its own.",
+    "sequence": "A neural network reading the windows of the night in order estimated the sleep stage "
+                "of each window.",
+}
+
+
+def describe_model(about):
+    """One plain sentence about the network, for the PDF report."""
+    return about.get("description") or DEFAULT_DESCRIPTIONS.get(about.get("kind"), "")
+
+
 def analyse(processed, predict_proba, calibration=None, reference=None, about=None):
     """Run the whole classification subsystem on one processed recording.
 
@@ -66,6 +80,7 @@ def analyse(processed, predict_proba, calibration=None, reference=None, about=No
             "kind": about.get("kind"),
             "uses_heart_rate": bool(about.get("use_heart_rate", False)),
             "test_scores": about.get("test_scores"),
+            "description": None if about.get("is_placeholder", True) else describe_model(about),
         },
         "recording": {
             "minutes": numbers["recording_minutes"],
@@ -129,7 +144,8 @@ SCHEMA = {
         "model": {"type": "object", "required": ["is_placeholder", "kind", "uses_heart_rate", "test_scores"],
                   "properties": {"is_placeholder": {"type": "boolean"}, "kind": {"type": ["string", "null"]},
                                  "uses_heart_rate": {"type": "boolean"},
-                                 "test_scores": {"type": ["object", "null"]}}},
+                                 "test_scores": {"type": ["object", "null"]},
+                                 "description": {"type": ["string", "null"]}}},
         "recording": {"type": "object",
                       "required": ["minutes", "usable_minutes", "has_rotation", "has_heart_rate",
                                    "readings_per_second", "unusable_seconds"],

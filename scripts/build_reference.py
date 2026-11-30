@@ -3,6 +3,7 @@ build_reference.py - The healthy reference ranges for screening, and a check
 of what the screening rule does.
 
     python scripts/build_reference.py data/models/<model>.pt
+    python scripts/build_reference.py <folder with model.onnx + model.json>   (a teammate's model)
 
 1. Runs the model and post-processing on every night the model never
    trained on, cut to the time in bed (first to last expert-scored window,
@@ -35,11 +36,14 @@ MODEL_FOLDER = os.path.join("models", "stage_model")
 
 
 def summarise_night(model, calibration, cached):
-    night = features.prepare(cached, version="magnitude", norm="common_floor")
+    # The model gets the input version it was trained on. Movement is always
+    # measured on the magnitude version, the same way the app does (report.py).
+    version = "magnitude" if model.input_shape[0] == 1 else "xyz"
+    night = features.prepare(cached, version=version, norm=getattr(model, "norm", "common_floor"))
+    movement = postprocess.movement_level(features.prepare(cached, version="magnitude", norm="common_floor"))
     labelled = np.flatnonzero(np.asarray(cached["stages"]) >= 0)
     in_bed = slice(labelled.min(), labelled.max() + 1)
-    s = postprocess.smooth(model.predict_proba(night), night.usable, postprocess.movement_level(night),
-                           calibration=calibration)
+    s = postprocess.smooth(model.predict_proba(night), night.usable, movement, calibration=calibration)
     model_numbers = summary.night_summary(s.stage[in_bed], night.usable[in_bed], s.moved[in_bed], s.uncertain[in_bed])
     y = night.y[in_bed]
     expert_numbers = summary.night_summary(np.where(y >= 0, y, -1), night.usable[in_bed] & (y >= 0), s.moved[in_bed])

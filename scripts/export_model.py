@@ -62,6 +62,10 @@ def main():
         "test_scores": {k: record["result"]["overall"][k] for k in ("accuracy", "macro_f1", "kappa")},
         "sets": record["sets"],
     }
+    if model.kind == "sequence":
+        # Our sequence model is a CNN feeding an LSTM. The PDF uses this sentence (report.describe_model).
+        about["description"] = ("A neural network (a CNN reading each window, followed by an LSTM reading "
+                                "the night in order) estimated the sleep stage of each window.")
     with open(os.path.join(OUT_FOLDER, "model.json"), "w") as f:
         json.dump(about, f, indent=1)
     print(f"Written to {OUT_FOLDER}/")

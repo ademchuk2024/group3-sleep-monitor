@@ -3,6 +3,7 @@ tune_postprocess.py - Choose the smoothing and confidence settings on the
 VALIDATION people, using the model the app runs.
 
     python scripts/tune_postprocess.py data/models/<model>.pt
+    python scripts/tune_postprocess.py <folder with model.onnx + model.json>   (a teammate's model)
 
 Writes results/postprocess_tuning.json, docs/figures/postprocess_confidence.png and
 models/stage_model/calibration.json. Everything is chosen on the validation
@@ -49,9 +50,14 @@ def main():
     args = parser.parse_args()
     model = models.load(args.model_path)
     version = "magnitude" if model.input_shape[0] == 1 else "xyz"
-    nights = experiments.load_sets(version=version, norm="common_floor")["validation"]
+    norm = getattr(model, "norm", "common_floor")   # a teammate's ONNX model names its scaling in model.json
+    nights = experiments.load_sets(version=version, norm=norm)["validation"]
     probas = [model.predict_proba(n) for n in nights]
-    movements = [postprocess.movement_level(n) for n in nights] if version == "magnitude" else None
+    # Movement is always measured on the magnitude version, the same way the app does
+    # (report.py), whatever input the model reads. load_sets gives the nights in the
+    # same order for every version, so the two lists line up.
+    movements = [postprocess.movement_level(n) for n in
+                 experiments.load_sets(version="magnitude", norm="common_floor", log=lambda *a: None)["validation"]]
 
     expert_rate = changes_per_hour([n.y for n in nights], [n.scored for n in nights])
     print(f"Expert stage changes per hour (30 s labels): {expert_rate:.1f}")
@@ -107,10 +113,12 @@ def main():
               f"{c['accuracy_kept'] or float('nan'):.1%}, right when flagged {c['accuracy_flagged'] or float('nan'):.1%}")
 
     # Check on the TEST people, with everything fixed: does the flag still separate right from wrong?
-    test_nights = experiments.load_sets(version=version, norm="common_floor", log=lambda *a: None)["test"]
-    t_smoothed = [postprocess.smooth(model.predict_proba(n), n.usable, postprocess.movement_level(n),
+    test_nights = experiments.load_sets(version=version, norm=norm, log=lambda *a: None)["test"]
+    test_movements = [postprocess.movement_level(n) for n in
+                      experiments.load_sets(version="magnitude", norm="common_floor", log=lambda *a: None)["test"]]
+    t_smoothed = [postprocess.smooth(model.predict_proba(n), n.usable, m,
                                      calibration=calibration, confidence_threshold=config.LOW_CONFIDENCE_THRESHOLD)
-                  for n in test_nights]
+                  for n, m in zip(test_nights, test_movements)]
     t_flag = np.concatenate([s.uncertain[n.scored] for s, n in zip(t_smoothed, test_nights)])
     t_right = np.concatenate([s.stage[n.scored] == n.y[n.scored] for s, n in zip(t_smoothed, test_nights)])
     test_check = {"threshold": config.LOW_CONFIDENCE_THRESHOLD, "flagged_share": float(t_flag.mean()),
