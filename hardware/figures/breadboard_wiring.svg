@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" font-family="Arial, Helvetica, sans-serif">
+  <title>Breadboard wiring: MPU-6050 to ESP32</title>
+  <desc>VCC to 3.3 V, GND to GND, SDA to GPIO 21, SCL to GPIO 22. INT to GPIO 27 is optional. The ESP32 connects to a computer by USB.</desc>
+  <!-- White background so the drawing reads the same in GitHub's light and dark themes -->
+  <rect width="760" height="470" fill="#FFFFFF"/>
+
+  <!-- ESP32 board -->
+  <rect x="40" y="40" width="230" height="300" rx="10" fill="#E4ECF4" stroke="#16202B" stroke-width="2"/>
+  <text x="60" y="72" font-size="18" font-weight="bold" fill="#16202B">ESP32 dev board</text>
+  <text x="60" y="94" font-size="13" fill="#526070">microcontroller, Wi-Fi + BLE</text>
+  <g font-family="Menlo, Consolas, monospace" font-size="14" text-anchor="end" fill="#16202B">
+    <text x="258" y="125">3V3</text>
+    <text x="258" y="175">GND</text>
+    <text x="258" y="225">GPIO 21</text>
+    <text x="258" y="275">GPIO 22</text>
+    <text x="258" y="325" fill="#526070">GPIO 27</text>
+  </g>
+
+  <!-- MPU-6050 module: pins in the same order, so every wire runs straight -->
+  <rect x="500" y="40" width="220" height="300" rx="10" fill="#E9F2EC" stroke="#16202B" stroke-width="2"/>
+  <text x="600" y="72" font-size="18" font-weight="bold" fill="#16202B">MPU-6050</text>
+  <text x="600" y="94" font-size="13" fill="#526070">3-axis accel + gyro</text>
+  <g font-family="Menlo, Consolas, monospace" font-size="14" fill="#16202B">
+    <text x="512" y="125">VCC</text>
+    <text x="512" y="175">GND</text>
+    <text x="512" y="225">SDA</text>
+    <text x="512" y="275">SCL</text>
+    <text x="512" y="325" fill="#526070">INT</text>
+  </g>
+
+  <!-- Jumper wires, in the usual colours -->
+  <path d="M270 120 H500" stroke="#C8322B" stroke-width="4"/>
+  <path d="M270 170 H500" stroke="#1B1F24" stroke-width="4"/>
+  <path d="M270 220 H500" stroke="#B88700" stroke-width="4"/>
+  <path d="M270 270 H500" stroke="#2563B8" stroke-width="4"/>
+  <path d="M270 320 H500" stroke="#7A8695" stroke-width="3" stroke-dasharray="8 6"/>
+  <g font-size="13" fill="#526070">
+    <text x="300" y="112">3.3 V power (red)</text>
+    <text x="300" y="162">ground (black)</text>
+    <text x="300" y="212">SDA · I²C data (yellow)</text>
+    <text x="300" y="262">SCL · I²C clock (blue)</text>
+    <text x="300" y="312">INT · optional, not needed by the sketch</text>
+  </g>
+
+  <!-- USB to the computer -->
+  <path d="M155 340 V390" stroke="#16202B" stroke-width="3"/>
+  <text x="168" y="372" font-size="13" fill="#526070">USB cable</text>
+  <rect x="40" y="390" width="460" height="60" rx="10" fill="#FFFFFF" stroke="#16202B" stroke-width="2"/>
+  <text x="58" y="417" font-size="16" font-weight="bold" fill="#16202B">Computer</text>
+  <text x="58" y="438" font-size="13" fill="#526070">powers the board · Arduino IDE · saves readings as a CSV file</text>
+</svg>
